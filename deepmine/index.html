@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d0d12">
+  <title>DEEPMINE IDLE — Mine. Upgrade. Descend.</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header / Stats bar -->
+    <header id="topbar">
+      <div class="logo">
+        <span class="logo-icon">⛏</span>
+        <span class="logo-text">DEEPMINE</span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Minerais</span>
+          <span class="stat-value" id="ore-count">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Par seconde</span>
+          <span class="stat-value accent" id="ore-per-sec">0</span>
+        </div>
+        <div class="stat" id="gems-stat" style="display:none">
+          <span class="stat-label">Gemmes</span>
+          <span class="stat-value gem" id="gem-count">0</span>
+        </div>
+      </div>
+      <button id="btn-settings" class="icon-btn" title="Paramètres">⚙</button>
+    </header>
+
+    <!-- Main mine area -->
+    <main id="main">
+      <!-- Click zone -->
+      <section id="mine-section">
+        <div id="mine-btn" class="mine-btn">
+          <div class="mine-btn-inner">
+            <span class="mine-icon">⛏</span>
+            <span class="mine-label">MINER</span>
+            <span class="mine-pool" id="click-power">+1</span>
+          </div>
+          <div class="mine-particles" id="particles"></div>
+        </div>
+        <div class="layer-info">
+          <span id="layer-name">Couche: Surface</span>
+          <span id="layer-mult" class="accent">x1.0 production</span>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <nav id="tabs">
+        <button class="tab active" data-tab="generators">⚙ Générateurs</button>
+        <button class="tab" data-tab="upgrades">⬆ Améliorations</button>
+        <button class="tab" data-tab="prestige" id="tab-prestige" style="display:none">💎 Descente</button>
+        <button class="tab" data-tab="achievements">🏆 Succès</button>
+      </nav>
+
+      <!-- Tab content -->
+      <section id="tab-content">
+        <div class="tab-panel active" id="panel-generators">
+          <div id="generator-list"></div>
+        </div>
+        <div class="tab-panel" id="panel-upgrades">
+          <div id="upgrade-list"></div>
+        </div>
+        <div class="tab-panel" id="panel-prestige">
+          <div class="prestige-box">
+            <div class="prestige-icon">💎</div>
+            <h2>Descendre plus profond</h2>
+            <p>Réinitialise tes minerais et générateurs pour gagner des <strong>Gemmes</strong>.
+            Chaque gemme donne <strong>+1% de production permanente</strong>.</p>
+            <div class="prestige-preview">
+              <span>Gemmes gagnables :</span>
+              <span class="gem" id="prestige-gain">0</span>
+            </div>
+            <button id="btn-prestige" class="btn btn-gem" disabled>
+              Descendre 💎
+            </button>
+            <div class="prestige-perm">
+              <span>Multiplicateur permanent :</span>
+              <span class="accent" id="prestige-mult">x1.00</span>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" id="panel-achievements">
+          <div id="achievement-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast notifications -->
+    <div id="toasts"></div>
+
+    <!-- Settings modal -->
+    <div id="settings-modal" class="modal">
+      <div class="modal-content">
+        <h2>Paramètres</h2>
+        <button id="btn-export" class="btn btn-secondary">📤 Exporter sauvegarde</button>
+        <button id="btn-import" class="btn btn-secondary">📥 Importer sauvegarde</button>
+        <button id="btn-reset" class="btn btn-danger">🗑 Réinitialiser tout</button>
+        <button id="btn-close-settings" class="btn btn-secondary">Fermer</button>
+      </div>
+    </div>
+
+    <!-- Offline progress modal -->
+    <div id="offline-modal" class="modal">
+      <div class="modal-content">
+        <h2>⏱ Pendant ton absence</h2>
+        <p id="offline-text"></p>
+        <button id="btn-collect-offline" class="btn btn-primary">Collecter</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
