@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d0d12">
+  <title>DEEPMINE IDLE — Mine. Upgrade. Descend.</title>
+  <style>
+/* ============ DEEPMINE IDLE — Styles ============ */
+
+:root {
+  --bg: #0d0d12;
+  --bg-card: #16161d;
+  --bg-card-hover: #1d1d26;
+  --bg-input: #0a0a0e;
+  --border: #26262f;
+  --border-accent: #3d2f1a;
+  --text: #e8e6e3;
+  --text-dim: #8a8580;
+  --text-faint: #55504a;
+  --accent: #f5a623;
+  --accent-bright: #ffc55c;
+  --accent-dim: #8a5a12;
+  --gem: #4fc3f7;
+  --gem-bright: #81d4fa;
+  --danger: #e53935;
+  --success: #43a047;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Consolas', 'Monaco', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--bg);
+}
+
+/* ============ Top bar ============ */
+
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.logo-icon { font-size: 20px; }
+
+.logo-text {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+
+.stats {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+  justify-content: center;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-faint);
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.stat-value.accent { color: var(--accent); }
+.stat-value.gem { color: var(--gem); }
+
+.icon-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover { color: var(--text); background: var(--bg-card-hover); }
+
+/* ============ Main ============ */
+
+#main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ============ Mine button ============ */
+
+#mine-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px 16px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.mine-btn {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--accent-dim), var(--accent));
+  border: 3px solid var(--accent-bright);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 30px rgba(245, 166, 35, 0.3), inset 0 -4px 12px rgba(0,0,0,0.4);
+  transition: transform 0.08s, box-shadow 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mine-btn:hover {
+  box-shadow: 0 0 45px rgba(245, 166, 35, 0.5), inset 0 -4px 12px rgba(0,0,0,0.4);
+}
+
+.mine-btn:active, .mine-btn.pressed {
+  transform: scale(0.92);
+  box-shadow: 0 0 20px rgba(245, 166, 35, 0.4), inset 0 2px 8px rgba(0,0,0,0.5);
+}
+
+.mine-btn-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.mine-icon { font-size: 36px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+
+.mine-label {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #1a1208;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.mine-pool {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #1a1208;
+  background: rgba(255,255,255,0.25);
+  padding: 1px 8px;
+  border-radius: 10px;
+}
+
+.mine-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.particle {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent-bright);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  animation: floatUp 0.9s ease-out forwards;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@keyframes floatUp {
+  0%   { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -70px) scale(1.3); opacity: 0; }
+}
+
+.layer-info {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.layer-info .accent { color: var(--accent); font-weight: 600; }
+
+/* ============ Tabs ============ */
+
+#tabs {
+  display: flex;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  flex: 1;
+  min-width: fit-content;
+  padding: 12px 10px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.tab:hover { color: var(--text); }
+
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ============ Tab content ============ */
+
+#tab-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.tab-panel { display: none; padding: 12px; }
+.tab-panel.active { display: block; }
+
+/* ============ Generator cards ============ */
+
+.gen-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  transition: border-color 0.15s;
+}
+
+.gen-card.affordable { border-color: var(--border-accent); }
+.gen-card.locked { opacity: 0.35; pointer-events: none; }
+
+.gen-icon {
+  font-size: 28px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.gen-info { flex: 1; min-width: 0; }
+
+.gen-name {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.gen-desc {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+
+.gen-stats {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+.gen-count { color: var(--accent); font-weight: 700; }
+
+.gen-buy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 14px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.12s;
+  flex-shrink: 0;
+  min-width: 80px;
+}
+
+.gen-buy:hover:not(:disabled) { background: var(--accent); color: #1a1208; }
+.gen-buy:active:not(:disabled) { transform: scale(0.95); }
+.gen-buy:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.gen-buy .cost {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gen-buy .buy-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.8;
+}
+
+/* ============ Upgrade cards ============ */
+
+.upg-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+}
+
+.upg-card.purchased { opacity: 0.5; }
+.upg-card.locked { opacity: 0.35; pointer-events: none; }
+
+.upg-icon {
+  font-size: 24px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.upg-info { flex: 1; min-width: 0; }
+
+.upg-name { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+.upg-desc { font-size: 11px; color: var(--text-faint); }
+
+.upg-buy {
+  padding: 8px 14px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s;
+  flex-shrink: 0;
+}
+
+.upg-buy:hover:not(:disabled) { background: var(--accent); color: #1a1208; }
+.upg-buy:disabled { opacity: 0.4; cursor: not-allowed; }
+.upg-card.purchased .upg-buy { background: var(--success); border-color: var(--success); color: #fff; }
+
+/* ============ Prestige ============ */
+
+.prestige-box {
+  text-align: center;
+  padding: 32px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.prestige-icon { font-size: 48px; margin-bottom: 12px; }
+
+.prestige-box h2 { font-size: 20px; margin-bottom: 8px; }
+
+.prestige-box p {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.prestige-preview {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.prestige-preview .gem { color: var(--gem); font-weight: 700; font-family: var(--font-mono); }
+
+.prestige-perm {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.prestige-perm .accent { color: var(--accent); font-weight: 700; font-family: var(--font-mono); }
+
+/* ============ Achievements ============ */
+
+.ach-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+}
+
+.ach-card.unlocked { border-color: var(--accent-dim); background: linear-gradient(135deg, var(--bg-card), rgba(245,166,35,0.05)); }
+.ach-card.locked { opacity: 0.4; }
+
+.ach-icon {
+  font-size: 24px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.ach-card.unlocked .ach-icon { background: rgba(245,166,35,0.15); }
+
+.ach-info { flex: 1; }
+.ach-name { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+.ach-desc { font-size: 11px; color: var(--text-faint); }
+
+.ach-check { color: var(--success); font-size: 20px; }
+
+/* ============ Buttons ============ */
+
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--font);
+}
+
+.btn-primary { background: var(--accent); color: #1a1208; }
+.btn-primary:hover { background: var(--accent-bright); }
+
+.btn-gem { background: var(--gem); color: #0a1a24; width: 100%; }
+.btn-gem:hover:not(:disabled) { background: var(--gem-bright); }
+.btn-gem:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-secondary { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg-card-hover); }
+
+.btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+.btn-danger:hover { background: rgba(229,57,53,0.1); }
+
+/* ============ Toasts ============ */
+
+#toasts {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  width: 90%;
+  max-width: 400px;
+}
+
+.toast {
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  text-align: center;
+  animation: toastIn 0.3s ease-out, toastOut 0.3s ease-in 2.7s forwards;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.toast.achievement { border-color: var(--accent); }
+.toast.achievement::before { content: '🏆 '; }
+
+@keyframes toastIn {
+  from { transform: translateY(-20px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes toastOut {
+  to { transform: translateY(-20px); opacity: 0; }
+}
+
+/* ============ Modal ============ */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.open { display: flex; }
+
+.modal-content {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-content h2 { margin-bottom: 8px; font-size: 18px; }
+.modal-content p { font-size: 14px; color: var(--text-dim); line-height: 1.5; }
+
+/* ============ Scrollbar ============ */
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+/* ============ Responsive ============ */
+
+@media (max-width: 400px) {
+  .logo-text { display: none; }
+  .stats { gap: 10px; }
+  .stat-value { font-size: 15px; }
+  .mine-btn { width: 120px; height: 120px; }
+  .mine-icon { font-size: 30px; }
+}
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Header / Stats bar -->
+    <header id="topbar">
+      <div class="logo">
+        <span class="logo-icon">⛏</span>
+        <span class="logo-text">DEEPMINE</span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Minerais</span>
+          <span class="stat-value" id="ore-count">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Par seconde</span>
+          <span class="stat-value accent" id="ore-per-sec">0</span>
+        </div>
+        <div class="stat" id="gems-stat" style="display:none">
+          <span class="stat-label">Gemmes</span>
+          <span class="stat-value gem" id="gem-count">0</span>
+        </div>
+      </div>
+      <button id="btn-settings" class="icon-btn" title="Paramètres">⚙</button>
+    </header>
+
+    <!-- Main mine area -->
+    <main id="main">
+      <!-- Click zone -->
+      <section id="mine-section">
+        <div id="mine-btn" class="mine-btn">
+          <div class="mine-btn-inner">
+            <span class="mine-icon">⛏</span>
+            <span class="mine-label">MINER</span>
+            <span class="mine-pool" id="click-power">+1</span>
+          </div>
+          <div class="mine-particles" id="particles"></div>
+        </div>
+        <div class="layer-info">
+          <span id="layer-name">Couche: Surface</span>
+          <span id="layer-mult" class="accent">x1.0 production</span>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <nav id="tabs">
+        <button class="tab active" data-tab="generators">⚙ Générateurs</button>
+        <button class="tab" data-tab="upgrades">⬆ Améliorations</button>
+        <button class="tab" data-tab="prestige" id="tab-prestige" style="display:none">💎 Descente</button>
+        <button class="tab" data-tab="achievements">🏆 Succès</button>
+      </nav>
+
+      <!-- Tab content -->
+      <section id="tab-content">
+        <div class="tab-panel active" id="panel-generators">
+          <div id="generator-list"></div>
+        </div>
+        <div class="tab-panel" id="panel-upgrades">
+          <div id="upgrade-list"></div>
+        </div>
+        <div class="tab-panel" id="panel-prestige">
+          <div class="prestige-box">
+            <div class="prestige-icon">💎</div>
+            <h2>Descendre plus profond</h2>
+            <p>Réinitialise tes minerais et générateurs pour gagner des <strong>Gemmes</strong>.
+            Chaque gemme donne <strong>+1% de production permanente</strong>.</p>
+            <div class="prestige-preview">
+              <span>Gemmes gagnables :</span>
+              <span class="gem" id="prestige-gain">0</span>
+            </div>
+            <button id="btn-prestige" class="btn btn-gem" disabled>
+              Descendre 💎
+            </button>
+            <div class="prestige-perm">
+              <span>Multiplicateur permanent :</span>
+              <span class="accent" id="prestige-mult">x1.00</span>
+            </div>
+          </div>
+        </div>
+        <div class="tab-panel" id="panel-achievements">
+          <div id="achievement-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast notifications -->
+    <div id="toasts"></div>
+
+    <!-- Settings modal -->
+    <div id="settings-modal" class="modal">
+      <div class="modal-content">
+        <h2>Paramètres</h2>
+        <button id="btn-export" class="btn btn-secondary">📤 Exporter sauvegarde</button>
+        <button id="btn-import" class="btn btn-secondary">📥 Importer sauvegarde</button>
+        <button id="btn-reset" class="btn btn-danger">🗑 Réinitialiser tout</button>
+        <button id="btn-close-settings" class="btn btn-secondary">Fermer</button>
+      </div>
+    </div>
+
+    <!-- Offline progress modal -->
+    <div id="offline-modal" class="modal">
+      <div class="modal-content">
+        <h2>⏱ Pendant ton absence</h2>
+        <p id="offline-text"></p>
+        <button id="btn-collect-offline" class="btn btn-primary">Collecter</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/* ============ DEEPMINE IDLE — Game Logic ============ */
+'use strict';
+
+/* ---------- Number formatting ---------- */
+const FORMATTER = (() => {
+  const suffixes = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+  return (n) => {
+    if (n < 1000) return n < 10 && n % 1 !== 0 ? n.toFixed(1) : Math.floor(n).toLocaleString('fr-FR');
+    let tier = Math.floor(Math.log10(n) / 3);
+    if (tier >= suffixes.length) return n.toExponential(2);
+    const scaled = n / Math.pow(1000, tier);
+    return scaled.toFixed(scaled < 10 ? 2 : scaled < 100 ? 1 : 0) + suffixes[tier];
+  };
+})();
+const fmt = FORMATTER;
+
+/* ---------- Game data ---------- */
+
+const GENERATORS = [
+  { id: 'bot',      icon: '🤖', name: 'Robot Mineur',      desc: 'Un mineur automatique fiable.',           baseCost: 15,     baseProd: 0.1,   unlockAt: 0 },
+  { id: 'drill',    icon: '🔩', name: 'Foreuse Industrielle', desc: 'Forage lourd, résultats garantis.',   baseCost: 100,    baseProd: 1,     unlockAt: 50 },
+  { id: 'excav',    icon: '🚜', name: 'Excavatrice',       desc: 'Déplace des tonnes de roche.',          baseCost: 1.1e3,  baseProd: 8,     unlockAt: 500 },
+  { id: 'laser',    icon: '🔦', name: 'Mineur Laser',      desc: 'Précision chirurgicale.',               baseCost: 12e3,   baseProd: 47,    unlockAt: 5e3 },
+  { id: 'quantum',  icon: '⚛', name: 'Foreuse Quantique', desc: 'Manipule la matière à l\'échelle atomique.', baseCost: 130e3, baseProd: 260, unlockAt: 50e3 },
+  { id: 'singularity', icon: '🕳', name: 'Mineur Singularité', desc: 'Exploite la courbure de l\'espace.', baseCost: 1.4e6, baseProd: 1.4e3, unlockAt: 500e3 },
+  { id: 'darkmatter', icon: '🌌', name: 'Foreuse Matière Noire', desc: 'Pompe la matière de l\'au-delà.',  baseCost: 20e6,  baseProd: 7.8e3, unlockAt: 5e6 },
+  { id: 'quantsing', icon: '💫', name: 'Singularité Quantique', desc: 'Une anomalie qui ne dort jamais.', baseCost: 330e6, baseProd: 44e3, unlockAt: 50e6 },
+  { id: 'godtier',  icon: '👑', name: 'Mineur Suprême',    desc: 'La perfection de l\'engineering.',      baseCost: 5.1e9, baseProd: 260e3, unlockAt: 500e6 },
+  { id: 'apocalypse', icon: '☢', name: 'Moteur Apocalypse', desc: 'Ne demandez pas de quoi il s\'agit.', baseCost: 75e9, baseProd: 1.7e6, unlockAt: 5e9 },
+];
+
+const UPGRADES = [
+  // Click upgrades
+  { id: 'pick_steel',  icon: '⛏', name: 'Pioche en Acier',       desc: 'Clics x2 plus puissants.',              cost: 100,    type: 'click', value: 2,    req: (s) => s.totalOre >= 100 },
+  { id: 'pick_gold',   icon: '⛏', name: 'Pioche en Or',          desc: 'Clics x5 ( cumulatif ).',               cost: 5e3,    type: 'click', value: 5,    req: (s) => s.totalOre >= 5e3 },
+  { id: 'pick_diamond',icon: '⛏', name: 'Pioche en Diamant',     desc: 'Clics x10 ( cumulatif ).',              cost: 100e3,  type: 'click', value: 10,   req: (s) => s.totalOre >= 100e3 },
+  { id: 'pick_void',   icon: '⛏', name: 'Pioche du Vide',        desc: 'Clics x100 ( cumulatif ).',             cost: 10e6,   type: 'click', value: 100,  req: (s) => s.totalOre >= 10e6 },
+  // Global production multipliers
+  { id: 'training',    icon: '📚', name: 'Formation des Équipes', desc: 'Production x2 partout.',                cost: 500,    type: 'global', value: 2,  req: (s) => s.totalOre >= 500 },
+  { id: 'automation',  icon: '⚙', name: 'Automatisation Avancée',desc: 'Production x3 partout.',                cost: 25e3,   type: 'global', value: 3,  req: (s) => s.totalOre >= 25e3 },
+  { id: 'overclock',   icon: '⏩', name: 'Overclocking',          desc: 'Production x5 partout.',                cost: 5e6,    type: 'global', value: 5,  req: (s) => s.totalOre >= 5e6 },
+  { id: 'singular_up', icon: '🌀', name: 'Moteur de Singularité', desc: 'Production x10 partout.',               cost: 1e9,    type: 'global', value: 10, req: (s) => s.totalOre >= 1e9 },
+  { id: 'god_up',      icon: '🌟', name: 'Conscience Collective', desc: 'Production x50 partout.',               cost: 1e12,   type: 'global', value: 50, req: (s) => s.totalOre >= 1e12 },
+];
+
+const ACHIEVEMENTS = [
+  { id: 'first_ore',   icon: '🪨', name: 'Première Peau de Roc',  desc: 'Mine 1 minerai.',                    check: (s) => s.totalOre >= 1 },
+  { id: 'hundred',     icon: '💯', name: 'Centaine',               desc: 'Mine 100 minerais au total.',         check: (s) => s.totalOre >= 100 },
+  { id: 'first_bot',   icon: '🤖', name: 'Premier Recrue',         desc: 'Achète un Robot Mineur.',            check: (s) => s.generators.bot > 0 },
+  { id: 'ten_thousand',icon: '🔟', name: 'Dipole',                 desc: 'Mine 10 000 minerais au total.',      check: (s) => s.totalOre >= 10000 },
+  { id: 'million',     icon: '💰', name: 'Millioniare',            desc: 'Mine 1 000 000 minerais au total.',   check: (s) => s.totalOre >= 1e6 },
+  { id: 'click_100',   icon: '👆', name: 'Poing de Fer',           desc: 'Clique 100 fois.',                   check: (s) => s.totalClicks >= 100 },
+  { id: 'click_1000',  icon: '✊', name: 'Marteau Thémbrien',      desc: 'Clique 1 000 fois.',                 check: (s) => s.totalClicks >= 1000 },
+  { id: 'gen_10',      icon: '🏭', name: 'Usine à Minai',          desc: 'Possède 10 générateurs au total.',   check: (s) => totalGenCount(s) >= 10 },
+  { id: 'gen_100',     icon: '🏗', name: 'Empire Minier',          desc: 'Possède 100 générateurs au total.',  check: (s) => totalGenCount(s) >= 100 },
+  { id: 'first_prestige', icon: '💎', name: 'Descente',            desc: 'Effectue ta première descente.',     check: (s) => s.totalGemsEarned >= 1 },
+  { id: 'gem_10',      icon: '🔮', name: 'Collectionneuse',        desc: 'Possède 10 gemmes en vie.',          check: (s) => s.gems >= 10 },
+  { id: 'billion',     icon: '🚀', name: 'Milliardaire',           desc: 'Mine 1 milliard de minerais.',        check: (s) => s.totalOre >= 1e9 },
+];
+
+const LAYERS = [
+  { name: 'Surface',        mult: 1 },
+  { name: 'Caverne de Fer', mult: 2 },
+  { name: 'Veines d\'Or',   mult: 5 },
+  { name: 'Profondeurs de Diamant', mult: 10 },
+  { name: 'Creux de Cristal', mult: 25 },
+  { name: 'Cœur de Magma',  mult: 50 },
+  { name: 'Faille du Vide', mult: 100 },
+];
+
+/* ---------- State ---------- */
+
+function freshState() {
+  const generators = {};
+  GENERATORS.forEach(g => generators[g.id] = 0);
+  return {
+    ore: 0,
+    totalOre: 0,
+    totalClicks: 0,
+    gems: 0,
+    totalGemsEarned: 0,
+    generators,
+    upgradesOwned: {},
+    achievementsUnlocked: {},
+    layerIndex: 0,
+    lastTick: Date.now(),
+    lastSave: Date.now(),
+    startedAt: Date.now(),
+  };
+}
+
+let state = freshState();
+
+/* ---------- Derived values ---------- */
+
+function clickPower() {
+  let base = 1;
+  for (const u of UPGRADES) {
+    if (u.type === 'click' && state.upgradesOwned[u.id]) base *= u.value;
+  }
+  return base * (1 + state.gems * 0.01);
+}
+
+function globalMultiplier() {
+  let mult = 1 + state.gems * 0.01; // gem bonus
+  for (const u of UPGRADES) {
+    if (u.type === 'global' && state.upgradesOwned[u.id]) mult *= u.value;
+  }
+  const layer = LAYERS[state.layerIndex] || LAYERS[0];
+  return mult * layer.mult;
+}
+
+function generatorProduction(gen) {
+  return gen.baseProd * state.generators[gen.id] * globalMultiplier();
+}
+
+function totalProduction() {
+  return GENERATORS.reduce((sum, g) => sum + generatorProduction(g), 0);
+}
+
+function generatorCost(gen) {
+  const count = state.generators[gen.id];
+  return Math.ceil(gen.baseCost * Math.pow(1.15, count));
+}
+
+function totalGenCount(s = state) {
+  return Object.values(s.generators).reduce((a, b) => a + b, 0);
+}
+
+function prestigeGain() {
+  // 1 gem per 1M total ore this run, scaled
+  const threshold = 1e6;
+  return Math.floor(Math.pow(state.totalOre / threshold, 0.5));
+}
+
+function currentLayerUnlocked() {
+  // Unlock next layer at certain total ore milestones
+  const milestones = [0, 1e4, 1e6, 1e8, 1e10, 1e12, 1e15];
+  let idx = 0;
+  for (let i = 0; i < milestones.length; i++) {
+    if (state.totalOre >= milestones[i]) idx = i;
+  }
+  return idx;
+}
+
+/* ---------- Actions ---------- */
+
+function doClick(x, y) {
+  const amount = clickPower();
+  state.ore += amount;
+  state.totalOre += amount;
+  state.totalClicks++;
+  spawnParticle(x, y, '+' + fmt(amount));
+  checkAchievements();
+  updateUI();
+}
+
+function buyGenerator(id) {
+  const gen = GENERATORS.find(g => g.id === id);
+  if (!gen) return;
+  const cost = generatorCost(gen);
+  if (state.ore < cost) return;
+  state.ore -= cost;
+  state.generators[id]++;
+  playSound('buy');
+  checkAchievements();
+  updateUI();
+}
+
+function buyUpgrade(id) {
+  const upg = UPGRADES.find(u => u.id === id);
+  if (!upg || state.upgradesOwned[id]) return;
+  if (state.ore < upg.cost) return;
+  if (upg.req && !upg.req(state)) return;
+  state.ore -= upg.cost;
+  state.upgradesOwned[id] = true;
+  playSound('upgrade');
+  toast(`Amélioration acquise : ${upg.name}`);
+  checkAchievements();
+  updateUI();
+}
+
+function doPrestige() {
+  const gain = prestigeGain();
+  if (gain < 1) return;
+  state.gems += gain;
+  state.totalGemsEarned += gain;
+  const keptGems = state.gems;
+  const keptTotalGems = state.totalGemsEarned;
+  const keptAchievements = state.achievementsUnlocked;
+  const keptTotalOre = state.totalOre; // keep for achievements
+  state = freshState();
+  state.gems = keptGems;
+  state.totalGemsEarned = keptTotalGems;
+  state.achievementsUnlocked = keptAchievements;
+  state.totalOre = keptTotalOre;
+  playSound('prestige');
+  toast(`Descente effectuée ! +${gain} gemmes 💎`);
+  checkAchievements();
+  updateUI();
+  save();
+}
+
+function collectOffline() {
+  const modal = document.getElementById('offline-modal');
+  modal.classList.remove('open');
+}
+
+/* ---------- Tick ---------- */
+
+let lastFrame = performance.now();
+
+function tick(now) {
+  const delta = (now - lastFrame) / 1000;
+  lastFrame = now;
+
+  const prod = totalProduction();
+  if (prod > 0) {
+    const gained = prod * delta;
+    state.ore += gained;
+    state.totalOre += gained;
+  }
+
+  // Auto-save every 10s
+  if (now - state.lastSave > 10000) {
+    save();
+    state.lastSave = now;
+  }
+
+  updateUI();
+  requestAnimationFrame(tick);
+}
+
+/* ---------- UI rendering ---------- */
+
+const $ = (id) => document.getElementById(id);
+
+let uiCache = {};
+
+function updateUI() {
+  // Top bar
+  $('ore-count').textContent = fmt(state.ore);
+  $('ore-per-sec').textContent = fmt(totalProduction());
+  $('click-power').textContent = '+' + fmt(clickPower());
+
+  const gemsStat = $('gems-stat');
+  if (state.gems > 0 || state.totalGemsEarned > 0) {
+    gemsStat.style.display = '';
+    $('gem-count').textContent = fmt(state.gems);
+  }
+
+  // Layer info
+  const maxLayer = currentLayerUnlocked();
+  const layer = LAYERS[state.layerIndex] || LAYERS[0];
+  $('layer-name').textContent = 'Couche: ' + layer.name;
+  $('layer-mult').textContent = 'x' + layer.mult + ' production';
+
+  // Generator list
+  renderGenerators();
+  renderUpgrades();
+  renderPrestige();
+  renderAchievements();
+}
+
+function renderGenerators() {
+  const list = $('generator-list');
+
+  GENERATORS.forEach((gen, i) => {
+    let card = uiCache['gen_' + gen.id];
+    const unlocked = state.totalOre >= gen.unlockAt || state.generators[gen.id] > 0;
+    const cost = generatorCost(gen);
+    const affordable = state.ore >= cost;
+
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'gen-card';
+      card.innerHTML = `
+        <div class="gen-icon">${gen.icon}</div>
+        <div class="gen-info">
+          <div class="gen-name">${gen.name}</div>
+          <div class="gen-desc">${gen.desc}</div>
+          <div class="gen-stats">
+            <span>Possédés: <span class="gen-count" data-role="count">0</span></span>
+            <span>Prod: <span data-role="prod">0</span>/s</span>
+          </div>
+        </div>
+        <button class="gen-buy" data-id="${gen.id}">
+          <span class="cost" data-role="cost">0</span>
+          <span class="buy-label">Acheter</span>
+        </button>`;
+      card.querySelector('.gen-buy').addEventListener('click', () => buyGenerator(gen.id));
+      list.appendChild(card);
+      uiCache['gen_' + gen.id] = card;
+    }
+
+    card.classList.toggle('locked', !unlocked);
+    card.classList.toggle('affordable', affordable && unlocked);
+    card.querySelector('[data-role="count"]').textContent = state.generators[gen.id];
+    card.querySelector('[data-role="prod"]').textContent = fmt(generatorProduction(gen));
+    const costEl = card.querySelector('[data-role="cost"]');
+    costEl.textContent = fmt(cost);
+    costEl.style.color = affordable ? 'var(--accent-bright)' : 'var(--text-dim)';
+    card.querySelector('.gen-buy').disabled = !affordable || !unlocked;
+  });
+}
+
+function renderUpgrades() {
+  const list = $('upgrade-list');
+
+  UPGRADES.forEach((upg) => {
+    let card = uiCache['upg_' + upg.id];
+    const owned = !!state.upgradesOwned[upg.id];
+    const reqMet = !upg.req || upg.req(state);
+    const affordable = state.ore >= upg.cost;
+
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'upg-card';
+      card.innerHTML = `
+        <div class="upg-icon">${upg.icon}</div>
+        <div class="upg-info">
+          <div class="upg-name">${upg.name}</div>
+          <div class="upg-desc">${upg.desc}</div>
+        </div>
+        <button class="upg-buy" data-id="${upg.id}">${fmt(upg.cost)}</button>`;
+      card.querySelector('.upg-buy').addEventListener('click', () => buyUpgrade(upg.id));
+      list.appendChild(card);
+      uiCache['upg_' + upg.id] = card;
+    }
+
+    card.classList.toggle('purchased', owned);
+    card.classList.toggle('locked', !reqMet && !owned);
+    const btn = card.querySelector('.upg-buy');
+    btn.disabled = owned || !affordable || !reqMet;
+    if (owned) {
+      btn.textContent = '✓ Acquise';
+    } else {
+      btn.textContent = fmt(upg.cost);
+      btn.style.color = affordable ? 'var(--accent-bright)' : 'var(--text-dim)';
+    }
+  });
+}
+
+function renderPrestige() {
+  const gain = prestigeGain();
+  const tabPrestige = $('tab-prestige');
+  const canPrestige = gain >= 1;
+
+  tabPrestige.style.display = state.totalOre >= 1e5 ? '' : 'none';
+
+  $('prestige-gain').textContent = fmt(gain);
+  $('prestige-mult').textContent = 'x' + (1 + state.gems * 0.01).toFixed(2);
+  $('btn-prestige').disabled = !canPrestige;
+}
+
+function renderAchievements() {
+  const list = $('achievement-list');
+
+  ACHIEVEMENTS.forEach((ach) => {
+    let card = uiCache['ach_' + ach.id];
+    const unlocked = !!state.achievementsUnlocked[ach.id];
+
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'ach-card';
+      card.innerHTML = `
+        <div class="ach-icon">${ach.icon}</div>
+        <div class="ach-info">
+          <div class="ach-name">${ach.name}</div>
+          <div class="ach-desc">${ach.desc}</div>
+        </div>
+        <div class="ach-check"></div>`;
+      list.appendChild(card);
+      uiCache['ach_' + ach.id] = card;
+    }
+
+    card.classList.toggle('unlocked', unlocked);
+    card.classList.toggle('locked', !unlocked);
+    card.querySelector('.ach-check').textContent = unlocked ? '✓' : '';
+  });
+}
+
+/* ---------- Particles ---------- */
+
+function spawnParticle(x, y, text) {
+  const container = $('particles');
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.textContent = text;
+  p.style.left = x + 'px';
+  p.style.top = y + 'px';
+  container.appendChild(p);
+  setTimeout(() => p.remove(), 900);
+}
+
+/* ---------- Toasts ---------- */
+
+function toast(message, type = '') {
+  const container = $('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = message;
+  container.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+/* ---------- Achievements ---------- */
+
+function checkAchievements() {
+  ACHIEVEMENTS.forEach((ach) => {
+    if (!state.achievementsUnlocked[ach.id] && ach.check(state)) {
+      state.achievementsUnlocked[ach.id] = true;
+      toast(`Succès débloqué : ${ach.name}`, 'achievement');
+      playSound('achievement');
+    }
+  });
+}
+
+/* ---------- Sound (Web Audio API) ---------- */
+
+let audioCtx = null;
+
+function playSound(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+    if (type === 'buy') {
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.1);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.start(now); osc.stop(now + 0.1);
+    } else if (type === 'upgrade') {
+      osc.frequency.setValueAtTime(330, now);
+      osc.frequency.exponentialRampToValueAtTime(660, now + 0.15);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (type === 'achievement') {
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.1);
+      osc.frequency.setValueAtTime(784, now + 0.2);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      osc.start(now); osc.stop(now + 0.4);
+    } else if (type === 'prestige') {
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.5);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      osc.start(now); osc.stop(now + 0.5);
+    }
+  } catch (e) { /* audio not available */ }
+}
+
+/* ---------- Save / Load ---------- */
+
+const SAVE_KEY = 'deepmine_save_v1';
+
+function save() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) { /* storage full or unavailable */ }
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const loaded = JSON.parse(raw);
+    // Merge with fresh state to handle schema changes
+    state = { ...freshState(), ...loaded };
+    state.generators = { ...freshState().generators, ...loaded.generators };
+
+    // Offline progress
+    const now = Date.now();
+    const elapsed = Math.min((now - state.lastTick) / 1000, 8 * 3600); // cap 8h
+    if (elapsed > 60) {
+      const prod = totalProduction();
+      const gained = prod * elapsed * 0.5; // 50% efficiency offline
+      if (gained > 0) {
+        state.ore += gained;
+        state.totalOre += gained;
+        showOfflineModal(gained, elapsed);
+      }
+    }
+    state.lastTick = now;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function showOfflineModal(gained, elapsedSeconds) {
+  const hours = Math.floor(elapsedSeconds / 3600);
+  const mins = Math.floor((elapsedSeconds % 3600) / 60);
+  const timeStr = hours > 0 ? `${hours}h ${mins}min` : `${mins}min`;
+  $('offline-text').innerHTML =
+    `Tes machines ont travaillé pendant <strong>${timeStr}</strong>.<br><br>` +
+    `Elles ont extrait <strong class="accent">${fmt(gained)} minerais</strong> (50% d'efficacité).`;
+  $('offline-modal').classList.add('open');
+}
+
+/* ---------- Settings ---------- */
+
+function exportSave() {
+  const data = JSON.stringify(state);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'deepmine-save.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importSave() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const loaded = JSON.parse(ev.target.result);
+        state = { ...freshState(), ...loaded };
+        state.generators = { ...freshState().generators, ...loaded.generators };
+        save();
+        updateUI();
+        toast('Sauvegarde importée !');
+        $('settings-modal').classList.remove('open');
+      } catch (err) {
+        toast('Fichier invalide.');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function resetGame() {
+  if (!confirm('Effacer TOUTES les données ? Cette action est irréversible.')) return;
+  localStorage.removeItem(SAVE_KEY);
+  state = freshState();
+  uiCache = {};
+  $('generator-list').innerHTML = '';
+  $('upgrade-list').innerHTML = '';
+  $('achievement-list').innerHTML = '';
+  $('settings-modal').classList.remove('open');
+  updateUI();
+  toast('Partie réinitialisée.');
+}
+
+/* ---------- Tabs ---------- */
+
+function initTabs() {
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      $('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+/* ---------- Event listeners ---------- */
+
+function initEvents() {
+  // Mine button
+  const mineBtn = $('mine-btn');
+  mineBtn.addEventListener('pointerdown', (e) => {
+    const rect = mineBtn.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    mineBtn.classList.add('pressed');
+    doClick(x, y);
+    playSound('click');
+  });
+  mineBtn.addEventListener('pointerup', () => mineBtn.classList.remove('pressed'));
+  mineBtn.addEventListener('pointerleave', () => mineBtn.classList.remove('pressed'));
+
+  // Settings
+  $('btn-settings').addEventListener('click', () => $('settings-modal').classList.add('open'));
+  $('btn-close-settings').addEventListener('click', () => $('settings-modal').classList.remove('open'));
+  $('btn-export').addEventListener('click', exportSave);
+  $('btn-import').addEventListener('click', importSave);
+  $('btn-reset').addEventListener('click', resetGame);
+
+  // Offline modal
+  $('btn-collect-offline').addEventListener('click', collectOffline);
+
+  // Prestige
+  $('btn-prestige').addEventListener('click', () => {
+    if (confirm('Descendre réinitialisera tes minerais et générateurs. Continuer ?')) doPrestige();
+  });
+
+  // Close modals on backdrop click
+  document.querySelectorAll('.modal').forEach(modal => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal && modal.id !== 'offline-modal') modal.classList.remove('open');
+    });
+  });
+
+  // Keyboard: space to mine
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !e.repeat) {
+      e.preventDefault();
+      const rect = mineBtn.getBoundingClientRect();
+      doClick(rect.width / 2, rect.height / 2);
+      mineBtn.classList.add('pressed');
+      setTimeout(() => mineBtn.classList.remove('pressed'), 100);
+    }
+  });
+
+  // Save on exit
+  window.addEventListener('beforeunload', save);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) save();
+  });
+}
+
+/* ---------- Init ---------- */
+
+function init() {
+  load();
+  initTabs();
+  initEvents();
+  updateUI();
+  checkAchievements();
+  requestAnimationFrame(tick);
+}
+
+init();
+  </script>
+</body>
+</html>
